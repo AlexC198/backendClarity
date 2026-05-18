@@ -1,0 +1,101 @@
+enum InquiryStatus {
+  SUBMITTED
+  REVIEWING
+  QUOTED
+  ACCEPTED
+  CLOSED
+}
+
+model Inquiry {
+  id               String          @id @default(uuid())
+  buyerId          String          @map("buyer_id")
+  firmId           String          @map("firm_id")
+  servicePackageId String?         @map("service_package_id")
+  guestEmail       String?         @map("guest_email")
+  status           InquiryStatus   @default(SUBMITTED)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  buyer          Buyer           @relation(fields: [buyerId], references: [id])
+  firm           ConsultingFirm  @relation(fields: [firmId], references: [id])
+  servicePackage ServicePackage? @relation(fields: [servicePackageId], references: [id])
+
+  survey      InquirySurvey?
+  attachments InquiryAttachment[]
+  assignments InquiryAssignment[]
+  aiSummary   InquiryAiSummary?
+  quote       Quote[]
+
+  @@index([firmId])
+  @@index([buyerId])
+  @@index([servicePackageId])
+  @@index([status])
+  @@index([firmId, status])
+
+  @@map("inquiries")
+}
+
+model InquirySurvey {
+  id                 String   @id @default(uuid())
+  inquiryId          String   @unique @map("inquiry_id")
+  problemDescription String   @map("problem_description")
+  desiredOutcome     String   @map("desired_outcome")
+  problemDuration    String?  @map("problem_duration")
+  currentTools       String?  @map("current_tools")
+  budgetMin          Int?     @map("budget_min")
+  budgetMax          Int?     @map("budget_max")
+  desiredTimeline    String?  @map("desired_timeline")
+  preferredComms     String?  @map("preferred_comms")
+  submittedAt        DateTime @default(now()) @map("submitted_at")
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id])
+
+  @@map("inquiry_surveys")
+}
+
+model InquiryAttachment {
+  id            String   @id @default(uuid())
+  inquiryId     String   @map("inquiry_id")
+  fileName      String   @map("file_name")
+  mimeType      String   @map("mime_type")
+  s3Key         String   @map("s3_key")
+  kmsKeyId      String   @map("kms_key_id")
+  fileSizeBytes Int      @map("file_size_bytes")
+  uploadedAt    DateTime @default(now()) @map("uploaded_at")
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id])
+
+  @@map("inquiry_attachments")
+}
+
+model InquiryAssignment {
+  id           String   @id @default(uuid())
+  inquiryId    String   @map("inquiry_id")
+  firmMemberId String   @map("firm_member_id")
+  assignedById String   @map("assigned_by_id")
+  note         String?
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+
+  inquiry    Inquiry    @relation(fields: [inquiryId], references: [id])
+  firmMember FirmMember @relation("AssignedTo", fields: [firmMemberId], references: [id])
+  assignedBy FirmMember @relation("AssignedBy", fields: [assignedById], references: [id])
+
+  @@index([inquiryId])
+  @@index([firmMemberId])
+  @@index([assignedById])
+
+  @@map("inquiry_assignments")
+}
+
+model InquiryAiSummary {
+  id                  String   @id @default(uuid())
+  inquiryId           String   @unique @map("inquiry_id")
+  summary             String
+  missingFields       String[] @map("missing_fields")
+  suggestedCategories String[] @map("suggested_categories")
+  generatedAt         DateTime @default(now()) @map("generated_at")
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id])
+
+  @@map("inquiry_ai_summaries")
+}

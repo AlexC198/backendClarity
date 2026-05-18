@@ -1,0 +1,29 @@
+enum QuoteStatus {
+    PENDING
+    ACCEPTED
+    DECLINED
+    EXPIRED
+}
+
+model Quote {
+    id               String      @id @default(uuid())
+    inquiryId        String      @map("inquiry_id")
+    servicePackageId String      @map("service_package_id")
+    quotedPrice      Int         @map("quoted_price")
+    currency         String      @default("USD")
+    notes            String?
+    status           QuoteStatus @default(PENDING)
+    expiresAt        DateTime?   @map("expires_at")
+    createdAt        DateTime    @default(now()) @map("created_at")
+    updatedAt        DateTime    @updatedAt @map("updated_at")
+
+    inquiry        Inquiry        @relation(fields: [inquiryId], references: [id])
+    servicePackage ServicePackage @relation(fields: [servicePackageId], references: [id])
+
+    @@index([inquiryId])
+    @@index([servicePackageId])
+    @@index([status])
+    @@index([inquiryId, status])
+
+    @@map("quotes")
+}

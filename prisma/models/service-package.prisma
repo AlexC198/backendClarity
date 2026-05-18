@@ -1,0 +1,29 @@
+model ServicePackage {
+    id String @id @default(uuid())
+    firmId String @map("firm_id")
+    title String
+    description String?
+    deliverables String?
+    timelineEstimate String? @map("timeline_estimate")
+    priceMin Int @map("price_min")
+    priceMax Int @map("price_max")
+    currency String @default("USD")
+    tags String[]
+    category String?
+    isActive Boolean @default(true) @map("is_active")
+    viewCount Int @default(0) @map("view_count")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    firm ConsultingFirm @relation(fields: [firmId], references: [id])
+    inquiries Inquiry[]
+    quotes Quote[]
+    analyticsViewEvents AnalyticsViewEvent[]
+
+    @@index([firmId])
+    @@index([isActive])
+    @@index([category])
+    @@index([firmId, isActive])
+
+    @@map("service_packages")
+}

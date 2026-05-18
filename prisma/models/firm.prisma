@@ -1,0 +1,27 @@
+model ConsultingFirm {
+    id String @id @default(uuid())
+    name String
+    slug String @unique
+    description String?
+    industries String[]
+    location String?
+    contactEmail String @map("contact_email")
+    websiteUrl String? @map("website_url")
+    logoUrl String? @map("logo_url")
+    isVerified Boolean @default(false) @map("is_verified")
+    verifiedDomain String? @map("verified_domain")
+    pendingVerifiedDomain String? @map("pending_verified_domain")
+    verificationToken String? @unique @map("verification_token")
+    verificationTokenExpiresAt DateTime? @map("verification_token_expires_at")
+    isActive Boolean @default(false) @map("is_active")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    subscription Subscription?
+    members FirmMember[]
+    servicePackages ServicePackage[]
+    inquiries Inquiry[]
+    analyticsViewEvents AnalyticsViewEvent[]
+
+    @@map("consulting_firms")
+}

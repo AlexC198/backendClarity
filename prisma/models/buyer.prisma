@@ -1,0 +1,13 @@
+model Buyer {
+    id String @id @default(uuid())
+    userId String @unique @map("user_id")
+    companyName String? @map("company_name")
+    companySize Int? @map("company_size")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    user User @relation(fields: [userId], references: [id])
+    inquiries Inquiry[]
+
+    @@map("buyers")
+}

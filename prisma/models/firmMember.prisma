@@ -1,0 +1,27 @@
+enum FirmRole {
+    ADMIN
+    MEMBER
+}
+
+model FirmMember {
+    id String @id @default(uuid())
+    firmId String @map("firm_id")
+    userId String @unique @map("user_id")
+    role FirmRole @default(MEMBER) 
+    title String? 
+    specialties String[]
+    isActive Boolean @default(true) @map("is_active")
+    joinedAt DateTime @default(now()) @map("joined_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    firm ConsultingFirm @relation(fields: [firmId], references: [id])
+    user User @relation(fields: [userId], references: [id])
+    assignedInquiries InquiryAssignment[] @relation("AssignedTo")
+    madeAssignments InquiryAssignment[] @relation("AssignedBy")
+
+    @@index([firmId])
+    @@index([isActive])
+    @@index([firmId, isActive])
+
+    @@map("firm_members")
+}

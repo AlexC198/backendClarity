@@ -1,0 +1,20 @@
+enum Role {
+    GUEST
+    BUYER
+    FIRM_USER
+}
+
+model User {
+    id String @id @default(uuid())
+    auth0Id String @unique @map("auth0_id")
+    fullName String @map("full_name")
+    email String @unique
+    role Role @default(GUEST)
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    buyer Buyer?
+    firmMember FirmMember?
+
+    @@map("users")
+}
